@@ -85,7 +85,13 @@ async function finishGiveaway(client, id) {
 function scheduleGiveaway(client, giveaway) {
   if (giveaway.ended) return;
   const delay = Math.max(0, giveaway.endsAt - Date.now());
-  const timer = setTimeout(() => finishGiveaway(client, giveaway.id).catch(console.error), Math.min(delay, 2147483647));
+  const timer = setTimeout(() => {
+    if (giveaway.endsAt > Date.now()) {
+      scheduleGiveaway(client, giveaway);
+    } else {
+      finishGiveaway(client, giveaway.id).catch(console.error);
+    }
+  }, Math.min(delay, 2147483647));
   timers.set(giveaway.id, timer);
 }
 
