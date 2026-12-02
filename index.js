@@ -31,7 +31,6 @@ client.once("ready", async () => {
 });
 
 client.on("guildMemberAdd", member => memberEvents.welcome(member, config));
-client.on("guildMemberRemove", member => memberEvents.goodbye(member, config));
 
 client.on("interactionCreate", interaction =>
   handleInteraction(interaction, { client, config, handlers }).catch(async error => {
