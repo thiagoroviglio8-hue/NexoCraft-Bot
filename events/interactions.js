@@ -54,8 +54,13 @@ const TICKET_TYPES = {
 };
 
 function isStaff(member, roleId) {
-  return Boolean(member?.permissions?.has(PermissionFlagsBits.ManageChannels) ||
-    (roleId && member?.roles?.cache?.has(roleId)));
+  const hasManageChannels = member?.permissions?.has?.(PermissionFlagsBits.ManageChannels) || false;
+  const roles = member?.roles;
+  const hasSupportRole = roleId && (
+    roles?.cache?.has?.(roleId) ||
+    (Array.isArray(roles) && roles.includes(roleId))
+  );
+  return Boolean(hasManageChannels || hasSupportRole);
 }
 
 function getTicketOwner(channel) {
