@@ -223,8 +223,9 @@ module.exports = async function handleInteraction(interaction, context) {
     const category = currentConfig.ticketCategoryId ? guild.channels.cache.get(currentConfig.ticketCategoryId) : null;
     const supportRole = currentConfig.ticketSupportRoleId || null;
 
-    const existing = guild.channels.cache.find(
-      channel => channel.type === ChannelType.GuildText && channel.topic?.includes(`ticket-owner:${interaction.user.id}`)
+    const existing = guild.channels.cache.find(channel =>
+      channel.type === ChannelType.GuildText &&
+      channel.topic?.match(/(?:^|;)ticket-owner:(\d+)(?:;|$)/)?.[1] === interaction.user.id
     );
     if (existing) {
       return interaction.reply({ content: `❌ Ya tienes un ticket abierto: ${existing}`, ephemeral: true });
