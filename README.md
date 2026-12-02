@@ -1,72 +1,83 @@
-# 🤖 NexoCraft Bot
+# 🤖 Aether | Studio™
 
-Bot de Discord para **NexoCraft**, preparado para **Node.js 20+** y **Render**.
+Bot de Discord para **Aether | Studio™**, desarrollado con **Node.js 20+** y **discord.js v14**.
 
-## ✨ Incluye
+## Funciones
 
-- Comandos slash registrados automáticamente como **comandos globales**.
-- Configuración independiente por servidor con `/configurar` y `/configuracion`.
-- `/help`, `/ping`, `/serverinfo`, `/userinfo`.
+- Comandos slash globales: `/help`, `/ping`, `/serverinfo`, `/userinfo`.
 - Moderación: `/ban`, `/kick`, `/timeout`, `/clear`.
-- Sistema de tickets con botón.
+- Configuración independiente por servidor: `/configurar` y `/configuracion`.
+- Bienvenida configurable.
+- Sin mensajes de despedida.
+- Sistema de tickets con seis categorías, formularios, canales privados, reclamación, cierre, eliminación y transcripciones.
 - Logs de moderación y tickets.
-- Bienvenida y despedida.
-- Estado del bot: `/help • NexoCraft`.
 
-## 🔐 Variables de entorno
+## Variables de entorno
 
-Copia `.env.example` como `.env` para probarlo en local. En Render, agrega las mismas variables en **Environment**.
+Copia `.env.example` como `.env` en local o configura estas variables en tu hosting:
 
-Variables necesarias para iniciar:
-- `DISCORD_TOKEN`: token secreto del bot.
-- `CLIENT_ID`: Application ID del bot en Discord Developer Portal.
+- `DISCORD_TOKEN`: token privado del bot.
+- `CLIENT_ID`: ID de aplicación del bot.
+- `WELCOME_CHANNEL_ID`: canal de bienvenida (opcional; también se puede configurar con `/configurar`).
+- `MOD_LOG_CHANNEL_ID` o `LOG_CHANNEL_ID`: canal de registros y transcripciones.
+- `TICKET_CATEGORY_ID`: categoría donde se crearán los tickets.
+- `TICKET_SUPPORT_ROLE_ID`: rol del equipo de soporte.
+- `MINECRAFT_HOST` y `MINECRAFT_PORT`: opcionales.
 
-`GUILD_ID` ahora es opcional y puede quedar vacío. Los comandos se registran globalmente, así que no se necesita un ID de servidor para registrarlos.
+No configures ni publiques un token en GitHub. Si alguna vez se expone, restablécelo en Discord Developer Portal.
 
-No subas nunca tu `DISCORD_TOKEN` a GitHub ni lo compartas públicamente. Si se expone, restablécelo en Discord Developer Portal.
+## Despliegue en hosting
 
-## 🌍 Comandos globales
+1. Conecta este repositorio: `thiagoroviglio8-hue/NexoCraft-Bot`.
+2. Instala dependencias con `npm install`.
+3. Comando de inicio: `npm start`.
+4. Usa Node.js 20 o superior.
+5. Configura `DISCORD_TOKEN` y `CLIENT_ID` en las variables de entorno del hosting.
+6. Inicia o despliega el bot.
 
-El bot registra los comandos mediante la ruta global de Discord. Los comandos podrán usarse en los servidores donde esté invitado el bot y tenga los permisos necesarios.
+No necesitas `GUILD_ID`: los comandos se registran globalmente y Discord puede tardar un tiempo en propagarlos.
 
-**Importante:** después del primer despliegue, Discord puede tardar un tiempo en propagar los comandos globales. Los comandos globales no aparecen tan rápido como los comandos de un servidor de prueba.
+## Configuración en Discord
 
-## 🚀 Render
+Un administrador debe ejecutar `/configurar` y seleccionar, según corresponda:
 
-1. En Render crea un **Background Worker**.
-2. Conecta el repositorio `izkyro123-hash/NexoCraft-Bot`.
-3. Build Command: `npm install`
-4. Start Command: `npm start`
-5. Configura las variables de entorno de `.env.example`. Deja `GUILD_ID` vacío.
-6. Haz Deploy.
+- `bienvenida`: canal donde se publican las entradas.
+- `logs`: canal para registros y transcripciones.
+- `categoria_tickets`: categoría para crear los canales privados.
+- `rol_soporte`: equipo que puede ver, reclamar y gestionar tickets.
 
-## 🤖 Discord Developer Portal
+Después ejecuta `/configuracion` para comprobar los valores guardados.
 
-El bot necesita los permisos adecuados para sus funciones, especialmente:
+La configuración por servidor se almacena en `data/guild-config.json`. Si el hosting elimina archivos locales al reiniciar o desplegar, habilita almacenamiento persistente. De lo contrario, los ajustes por servidor podrían perderse.
+
+## Panel y categorías de tickets
+
+Ejecuta `/ticket-panel` o `/ticket-setup` en el canal donde quieras publicar el panel. Las categorías disponibles son:
+
+1. Soporte
+2. Reportar errores
+3. Eventos
+4. Tienda
+5. Alianzas
+6. Promoción
+
+Al elegir una categoría, el usuario completa un formulario. El bot crea un canal privado para el usuario y el equipo de soporte. El equipo puede reclamarlo, cerrarlo y eliminarlo. Al cerrar, se genera una transcripción de los últimos 100 mensajes y se envía al canal de logs configurado.
+
+## Permisos e intents del bot
+
+Activa **Server Members Intent** en Discord Developer Portal para que funcione la bienvenida.
+
+Permisos recomendados para el bot:
 - View Channels
 - Send Messages
 - Read Message History
+- Embed Links
+- Attach Files
 - Manage Channels
-- Manage Messages
-- Kick Members
-- Ban Members
-- Moderate Members
+- Manage Roles (solo si tu configuración de permisos lo requiere)
 
-Para la bienvenida/despedida, activa el intent **Server Members Intent** en el Developer Portal.
+El rol del bot debe estar por encima de los roles que necesite gestionar. Para crear canales privados y modificar permisos de canales, necesita **Manage Channels**.
 
-## ⚙️ Configurar cada servidor
+## Nota sobre transcripciones
 
-Como los comandos son globales, puedes invitar el bot a varios servidores y configurar cada uno de forma independiente. En cada servidor, alguien con permiso **Manage Server / Gestionar servidor** debe ejecutar `/configurar` y seleccionar los canales/rol que quiera configurar. Usa `/configuracion` para comprobar los valores guardados. Las opciones que no selecciones al ejecutar `/configurar` no se modifican.
-
-La configuración por servidor se guarda en `data/guild-config.json`. Este almacenamiento local funciona si el hosting conserva los archivos entre reinicios y despliegues. Si el hosting borra el disco al desplegar, configura un disco persistente o cambia el almacenamiento a una base de datos antes de depender de estos ajustes en producción.
-
-## 🎫 Tickets
-
-Configura:
-- `TICKET_CATEGORY_ID`: ID de la categoría donde se crearán los tickets.
-- `TICKET_SUPPORT_ROLE_ID`: ID del rol que tendrá acceso a los tickets.
-- `MOD_LOG_CHANNEL_ID` o `LOG_CHANNEL_ID`: ID del canal de logs.
-
-## ⚠️ Importante
-
-Aunque los comandos son globales, la bienvenida, despedida, tickets y logs usan IDs de canales, categorías y roles configurados en el archivo de entorno. Esos IDs son específicos de cada servidor. Para usar esas funciones en varios servidores, habría que adaptar el bot para tener una configuración independiente por servidor.
+El historial de Discord se recupera hasta un máximo de 100 mensajes por ticket. Para que la transcripción llegue al equipo, configura un canal de logs y concede al bot permiso para adjuntar archivos y enviar mensajes allí.
