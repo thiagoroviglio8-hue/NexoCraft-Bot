@@ -11,6 +11,7 @@ Bot de Discord para **Aether | Studio™**, desarrollado con **Node.js 20+** y *
 - Sin mensajes de despedida.
 - Sistema de tickets con seis categorías, formularios, canales privados, reclamación, cierre, eliminación y transcripciones.
 - Logs de moderación y tickets.
+- Sorteos con botón para participar, varios ganadores, duración de minutos/horas/días y anuncio automático del resultado. Los sorteos activos se restauran tras reiniciar el bot si el hosting conserva el almacenamiento.
 
 ## Variables de entorno
 
@@ -62,6 +63,12 @@ Ejecuta `/ticket-panel` o `/ticket-setup` en el canal donde quieras publicar el 
 6. Promoción
 
 Al elegir una categoría, el usuario completa un formulario. El bot crea un canal privado para el usuario y el equipo de soporte. El equipo puede reclamarlo, cerrarlo y eliminarlo. Al cerrar, se genera una transcripción de los últimos 100 mensajes y se envía al canal de logs configurado.
+
+## Sorteos
+
+Los administradores pueden crear sorteos con `/sorteo` indicando `premio`, `duracion` y, opcionalmente, `ganadores`. Ejemplos de duración: `10m`, `2h`, `3d` (máximo 30 días). Los miembros participan con el botón del mensaje. Al finalizar, el bot elige los ganadores al azar, anuncia el resultado y les indica que abran un ticket para reclamar el premio. La entrega de rangos se coordina manualmente mediante el ticket; el bot no asigna rangos automáticamente.
+
+Los sorteos se guardan en `data/giveaways.json`. Configura almacenamiento persistente en el hosting para conservarlos y reanudar sus temporizadores después de un reinicio.
 
 ## Permisos e intents del bot
 
