@@ -28,7 +28,10 @@ module.exports.handlers = {
         "`/clear` • Limpiar mensajes",
         "",
         "**Soporte**",
-        "`/ticket-panel` • Panel de tickets"
+        "`/ticket-panel` • Panel de tickets",
+        "",
+        "**Sorteos**",
+        "`/sorteo` • Crear un sorteo con finalización automática"
       ].join("\n"))
       .setColor(0x168cff);
     return interaction.reply({ embeds: [embed] });
