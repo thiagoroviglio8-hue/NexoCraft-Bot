@@ -53,8 +53,10 @@ const TICKET_TYPES = {
   }
 };
 
-function isStaff(member, roleId) {
-  const hasManageChannels = member?.permissions?.has?.(PermissionFlagsBits.ManageChannels) || false;
+function isStaff(interaction, roleId) {
+  const member = interaction.member;
+  const hasManageChannels = interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels) ||
+    member?.permissions?.has?.(PermissionFlagsBits.ManageChannels) || false;
   const roles = member?.roles;
   const hasSupportRole = roleId && (
     roles?.cache?.has?.(roleId) ||
@@ -287,7 +289,7 @@ module.exports = async function handleInteraction(interaction, context) {
 
   if (interaction.customId === "ticket:claim") {
     const currentConfig = getGuildConfig(interaction.guild.id, config);
-    if (!isStaff(interaction.member, currentConfig.ticketSupportRoleId)) {
+    if (!isStaff(interaction, currentConfig.ticketSupportRoleId)) {
       return interaction.reply({ content: "❌ Solo el equipo de soporte puede reclamar este ticket.", ephemeral: true });
     }
     const claimed = interaction.channel.topic?.match(/ticket-claimed:(\d+)/)?.[1];
@@ -303,7 +305,7 @@ module.exports = async function handleInteraction(interaction, context) {
     const channel = interaction.channel;
     const ownerId = getTicketOwner(channel);
     const currentConfig = getGuildConfig(interaction.guild.id, config);
-    if (interaction.user.id !== ownerId && !isStaff(interaction.member, currentConfig.ticketSupportRoleId)) {
+    if (interaction.user.id !== ownerId && !isStaff(interaction, currentConfig.ticketSupportRoleId)) {
       return interaction.reply({ content: "❌ Solo quien abrió el ticket o el equipo de soporte puede cerrarlo.", ephemeral: true });
     }
     await interaction.deferReply();
@@ -339,7 +341,7 @@ module.exports = async function handleInteraction(interaction, context) {
 
   if (interaction.customId === "ticket:delete") {
     const currentConfig = getGuildConfig(interaction.guild.id, config);
-    if (!isStaff(interaction.member, currentConfig.ticketSupportRoleId)) {
+    if (!isStaff(interaction, currentConfig.ticketSupportRoleId)) {
       return interaction.reply({ content: "❌ Solo el equipo de soporte puede eliminar tickets.", ephemeral: true });
     }
     await interaction.reply({ content: "🗑️ Eliminando el canal del ticket..." });
