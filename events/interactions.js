@@ -304,6 +304,7 @@ module.exports = async function handleInteraction(interaction, context) {
     if (ownerId) {
       await channel.permissionOverwrites.edit(ownerId, { SendMessages: false }).catch(() => {});
     }
+    await channel.setTopic((channel.topic || "") + ";ticket-status:closed").catch(() => {});
     const transcript = await makeTranscript(channel);
     const attachment = new AttachmentBuilder(Buffer.from(transcript, "utf8"), {
       name: \`transcript-\${channel.id}.txt\`,
@@ -318,6 +319,14 @@ module.exports = async function handleInteraction(interaction, context) {
         files: [attachment]
       }).catch(() => {});
     }
+    const updatedRows = interaction.message.components.map(row =>
+      new ActionRowBuilder().addComponents(
+        row.components.map(component =>
+          ButtonBuilder.from(component).setDisabled(component.customId !== "ticket:delete")
+        )
+      )
+    );
+    await interaction.message.edit({ components: updatedRows }).catch(() => {});
     await interaction.editReply("🔒 Ticket cerrado. El usuario ya no puede escribir. El equipo puede eliminarlo cuando corresponda.");
     return sendLog(interaction.guild, currentConfig, "🔒 Ticket cerrado", \`**Canal:** \${channel.name}\\n**Cerrado por:** \${interaction.user.tag}\`, 0xfee75c);
   }
