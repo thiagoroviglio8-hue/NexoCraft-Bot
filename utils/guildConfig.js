@@ -19,7 +19,6 @@ function getGuildConfig(guildId, defaults = {}) {
   return {
     ...defaults,
     welcomeChannelId: saved.welcomeChannelId ?? defaults.welcomeChannelId,
-    goodbyeChannelId: saved.goodbyeChannelId ?? defaults.goodbyeChannelId,
     modLogChannelId: saved.modLogChannelId ?? defaults.modLogChannelId,
     ticketCategoryId: saved.ticketCategoryId ?? defaults.ticketCategoryId,
     ticketSupportRoleId: saved.ticketSupportRoleId ?? defaults.ticketSupportRoleId
