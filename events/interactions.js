@@ -13,6 +13,7 @@ const {
 } = require("discord.js");
 const { sendLog } = require("../utils/logger");
 const { getGuildConfig, setGuildConfig } = require("../utils/guildConfig");
+const { createGiveaway, enterGiveaway } = require("../utils/giveaways");
 
 const TICKET_TYPES = {
   soporte: {
@@ -115,6 +116,32 @@ module.exports = async function handleInteraction(interaction, context) {
         "Rol de soporte: " + (c.ticketSupportRoleId ? "<@&" + c.ticketSupportRoleId + ">" : "No configurado"),
         "Mensajes de despedida: Desactivados"
       ].join("\n"), ephemeral: true });
+    }
+
+    if (interaction.commandName === "sorteo") {
+      const prize = interaction.options.getString("premio", true).trim();
+      const durationText = interaction.options.getString("duracion", true).trim().toLowerCase();
+      const winnerCount = interaction.options.getInteger("ganadores") || 1;
+      const match = durationText.match(/^(\\d+)(m|h|d)$/);
+      if (!match) {
+        return interaction.reply({ content: "❌ Duración no válida. Usa, por ejemplo: `10m`, `2h` o `3d`.", ephemeral: true });
+      }
+      const amount = Number(match[1]);
+      const unit = { m: 60_000, h: 3_600_000, d: 86_400_000 }[match[2]];
+      const durationMs = amount * unit;
+      if (!Number.isSafeInteger(durationMs) || durationMs < 60_000 || durationMs > 30 * 86_400_000) {
+        return interaction.reply({ content: "❌ La duración debe ser de al menos 1 minuto y como máximo 30 días.", ephemeral: true });
+      }
+      await interaction.deferReply({ ephemeral: true });
+      const giveaway = await createGiveaway(client, {
+        guildId: interaction.guildId,
+        channelId: interaction.channelId,
+        hostId: interaction.user.id,
+        prize,
+        winnerCount,
+        endsAt: Date.now() + durationMs
+      });
+      return interaction.editReply({ content: `✅ Sorteo creado correctamente en este canal. Premio: **${prize}**. Finaliza <t:${Math.floor(giveaway.endsAt / 1000)}:R>.` });
     }
 
     const handler = handlers[interaction.commandName];
@@ -283,6 +310,21 @@ module.exports = async function handleInteraction(interaction, context) {
 
     await interaction.editReply({ content: `✅ Tu ticket de **${type.label}** fue creado: ${channel}` });
     return sendLog(guild, currentConfig, "🎫 Ticket creado", `**Usuario:** ${interaction.user.tag}\n**Categoría:** ${type.label}\n**Canal:** ${channel}`, 0x168cff);
+  }
+
+  if (interaction.isButton() && interaction.customId.startsWith("giveaway:join:")) {
+    const id = interaction.customId.split(":")[2];
+    const result = enterGiveaway(id, interaction.user.id);
+    if (result.status === "ended") {
+      return interaction.reply({ content: "Este sorteo ya terminó. ¡Estate atento al próximo!", ephemeral: true });
+    }
+    if (result.status === "already") {
+      return interaction.reply({ content: "Ya estás participando en este sorteo. ¡Mucha suerte!", ephemeral: true });
+    }
+    const updatedEmbed = EmbedBuilder.from(interaction.message.embeds[0])
+      .setFields({ name: "👥 Participantes", value: String(result.count), inline: true });
+    await interaction.message.edit({ embeds: [updatedEmbed] }).catch(() => {});
+    return interaction.reply({ content: "🎉 ¡Ya estás participando! Mucha suerte.", ephemeral: true });
   }
 
   if (!interaction.isButton()) return;
