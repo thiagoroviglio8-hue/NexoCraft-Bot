@@ -1,7 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 
 module.exports = [
-  new SlashCommandBuilder().setName("help").setDescription("Muestra la ayuda de NexoCraft."),
+  new SlashCommandBuilder().setName("help").setDescription("Muestra la ayuda de Aether | Studio™."),
   new SlashCommandBuilder().setName("ping").setDescription("Muestra la latencia del bot."),
   new SlashCommandBuilder().setName("serverinfo").setDescription("Muestra información del servidor."),
   new SlashCommandBuilder()
@@ -13,7 +13,7 @@ module.exports = [
 module.exports.handlers = {
   async help(interaction) {
     const embed = new EmbedBuilder()
-      .setTitle("📚 NexoCraft • Ayuda")
+      .setTitle("📚 Aether | Studio™ • Ayuda")
       .setDescription([
         "**General**",
         "`/help` • Ayuda",
@@ -30,7 +30,7 @@ module.exports.handlers = {
         "**Soporte**",
         "`/ticket-panel` • Panel de tickets"
       ].join("\n"))
-      .setColor(0x5865f2);
+      .setColor(0x168cff);
     return interaction.reply({ embeds: [embed] });
   },
 
