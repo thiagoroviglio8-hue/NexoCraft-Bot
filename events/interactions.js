@@ -122,7 +122,7 @@ module.exports = async function handleInteraction(interaction, context) {
       const prize = interaction.options.getString("premio", true).trim();
       const durationText = interaction.options.getString("duracion", true).trim().toLowerCase();
       const winnerCount = interaction.options.getInteger("ganadores") || 1;
-      const match = durationText.match(/^(\\d+)(m|h|d)$/);
+      const match = durationText.match(/^(\d+)(m|h|d)$/);
       if (!match) {
         return interaction.reply({ content: "❌ Duración no válida. Usa, por ejemplo: `10m`, `2h` o `3d`.", ephemeral: true });
       }
