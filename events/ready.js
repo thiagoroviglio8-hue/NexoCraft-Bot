@@ -1,11 +1,11 @@
 const { REST, Routes } = require("discord.js");
 
 module.exports = async function ready(client, config, commands) {
-  console.log("🤖 NexoCraft conectado como " + client.user.tag);
-  client.user.setActivity("/help • NexoCraft", { type: 0 });
+  console.log("🤖 Aether | Studio™ conectado como " + client.user.tag);
+  client.user.setActivity("/help • Aether Studio", { type: 0 });
 
   const rest = new REST({ version: "10" }).setToken(config.token);
-  console.log("🔄 Registrando comandos globales de NexoCraft...");
+  console.log("🔄 Registrando comandos globales de Aether | Studio™...");
 
   await rest.put(
     Routes.applicationCommands(config.clientId),
