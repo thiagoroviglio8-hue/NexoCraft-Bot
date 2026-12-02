@@ -3,10 +3,78 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ChannelType
+  ChannelType,
+  StringSelectMenuBuilder,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+  AttachmentBuilder,
+  PermissionFlagsBits
 } = require("discord.js");
 const { sendLog } = require("../utils/logger");
 const { getGuildConfig, setGuildConfig } = require("../utils/guildConfig");
+
+const TICKET_TYPES = {
+  soporte: {
+    label: "Soporte",
+    emoji: "🛠️",
+    description: "Necesito ayuda o tengo una consulta.",
+    questions: ["¿En qué necesitas ayuda?", "¿Qué intentaste hacer hasta ahora?"]
+  },
+  errores: {
+    label: "Reportar errores",
+    emoji: "🐛",
+    description: "Informar de un error o problema.",
+    questions: ["Describe el error y dónde ocurre.", "¿Cómo podemos reproducirlo?"]
+  },
+  eventos: {
+    label: "Eventos",
+    emoji: "🎉",
+    description: "Consultas sobre eventos y actividades.",
+    questions: ["¿Sobre qué evento es tu consulta?", "¿Qué necesitas saber o comunicar?"]
+  },
+  tienda: {
+    label: "Tienda",
+    emoji: "🛒",
+    description: "Ayuda con compras o productos.",
+    questions: ["¿Qué compra o producto está relacionado?", "Indica el problema (no compartas datos bancarios)."]
+  },
+  alianzas: {
+    label: "Alianzas",
+    emoji: "🤝",
+    description: "Propuestas de colaboración.",
+    questions: ["Nombre y enlace de tu comunidad/proyecto.", "Cuéntanos tu propuesta de alianza."]
+  },
+  promocion: {
+    label: "Promoción",
+    emoji: "📢",
+    description: "Consultas sobre publicidad y promoción.",
+    questions: ["¿Qué deseas promocionar?", "Comparte la información y condiciones de la promoción."]
+  }
+};
+
+function isStaff(member, roleId) {
+  return Boolean(member?.permissions?.has(PermissionFlagsBits.ManageChannels) ||
+    (roleId && member?.roles?.cache?.has(roleId)));
+}
+
+function getTicketOwner(channel) {
+  const match = channel.topic?.match(/ticket-owner:(\d+)/);
+  return match?.[1] || null;
+}
+
+async function makeTranscript(channel) {
+  const messages = await channel.messages.fetch({ limit: 100 }).catch(() => null);
+  if (!messages) return "No se pudo recuperar el historial del ticket.";
+  const ordered = [...messages.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp);
+  const lines = ordered.map(message => {
+    const stamp = new Date(message.createdTimestamp).toISOString();
+    const attachments = [...message.attachments.values()].map(file => file.url).join(" ");
+    const body = message.content || "";
+    return \`[\${stamp}] \${message.author?.tag || "Usuario"}: \${body}\${attachments ? \` | Archivos: \${attachments}\` : ""}\`;
+  });
+  return lines.join("\\n") || "El ticket no contiene mensajes.";
+}
 
 module.exports = async function handleInteraction(interaction, context) {
   const { client, config, handlers } = context;
@@ -16,30 +84,30 @@ module.exports = async function handleInteraction(interaction, context) {
     if (interaction.commandName === "configurar") {
       const patch = {};
       const welcome = interaction.options.getChannel("bienvenida");
-      const goodbye = interaction.options.getChannel("despedidas");
       const logs = interaction.options.getChannel("logs");
       const category = interaction.options.getChannel("categoria_tickets");
       const support = interaction.options.getRole("rol_soporte");
       if (welcome) patch.welcomeChannelId = welcome.id;
-      if (goodbye) patch.goodbyeChannelId = goodbye.id;
       if (logs) patch.modLogChannelId = logs.id;
       if (category) patch.ticketCategoryId = category.id;
       if (support) patch.ticketSupportRoleId = support.id;
-      if (!Object.keys(patch).length) return interaction.reply({ content: "Selecciona al menos una opción para guardar. Las opciones omitidas no cambian.", ephemeral: true });
+      if (!Object.keys(patch).length) {
+        return interaction.reply({ content: "Selecciona al menos una opción para guardar. Las opciones omitidas no cambian.", ephemeral: true });
+      }
       setGuildConfig(interaction.guildId, patch);
-      return interaction.reply({ content: "✅ Configuración guardada para **" + interaction.guild.name + "**. Cada servidor tiene su propia configuración.", ephemeral: true });
+      return interaction.reply({ content: "✅ Configuración guardada para **" + interaction.guild.name + "**.", ephemeral: true });
     }
 
     if (interaction.commandName === "configuracion") {
       const c = getGuildConfig(interaction.guildId, config);
       return interaction.reply({ content: [
-        "**⚙️ Configuración de este servidor**",
+        "**⚙️ Configuración de Aether | Studio™**",
         "Bienvenida: " + (c.welcomeChannelId ? "<#" + c.welcomeChannelId + ">" : "No configurado"),
-        "Despedidas: " + (c.goodbyeChannelId ? "<#" + c.goodbyeChannelId + ">" : "No configurado"),
         "Logs: " + (c.modLogChannelId ? "<#" + c.modLogChannelId + ">" : "No configurado"),
         "Categoría de tickets: " + (c.ticketCategoryId ? "<#" + c.ticketCategoryId + ">" : "No configurado"),
-        "Rol de soporte: " + (c.ticketSupportRoleId ? "<@&" + c.ticketSupportRoleId + ">" : "No configurado")
-      ].join("\n"), ephemeral: true });
+        "Rol de soporte: " + (c.ticketSupportRoleId ? "<@&" + c.ticketSupportRoleId + ">" : "No configurado"),
+        "Mensajes de despedida: Desactivados"
+      ].join("\\n"), ephemeral: true });
     }
 
     const handler = handlers[interaction.commandName];
@@ -52,8 +120,8 @@ module.exports = async function handleInteraction(interaction, context) {
       if (!member) return interaction.reply({ content: "❌ No encontré a ese miembro.", ephemeral: true });
       if (!member.bannable) return interaction.reply({ content: "❌ No puedo banear a ese usuario. Revisa la jerarquía.", ephemeral: true });
       await member.ban({ reason });
-      await interaction.reply(`🔨 **${user.tag}** fue baneado. Razón: **${reason}**`);
-      return sendLog(interaction.guild, guildConfig, "🔨 Usuario baneado", `**Usuario:** ${user.tag} (${user.id})\n**Moderador:** ${interaction.user.tag}\n**Razón:** ${reason}`, 0xed4245);
+      await interaction.reply(\`🔨 **\${user.tag}** fue baneado. Razón: **\${reason}**\`);
+      return sendLog(interaction.guild, guildConfig, "🔨 Usuario baneado", \`**Usuario:** \${user.tag} (\${user.id})\\n**Moderador:** \${interaction.user.tag}\\n**Razón:** \${reason}\`, 0xed4245);
     }
 
     if (interaction.commandName === "kick") {
@@ -63,8 +131,8 @@ module.exports = async function handleInteraction(interaction, context) {
       if (!member) return interaction.reply({ content: "❌ No encontré a ese miembro.", ephemeral: true });
       if (!member.kickable) return interaction.reply({ content: "❌ No puedo expulsar a ese usuario. Revisa la jerarquía.", ephemeral: true });
       await member.kick(reason);
-      await interaction.reply(`👢 **${user.tag}** fue expulsado. Razón: **${reason}**`);
-      return sendLog(interaction.guild, guildConfig, "👢 Usuario expulsado", `**Usuario:** ${user.tag} (${user.id})\n**Moderador:** ${interaction.user.tag}\n**Razón:** ${reason}`, 0xed4245);
+      await interaction.reply(\`👢 **\${user.tag}** fue expulsado. Razón: **\${reason}**\`);
+      return sendLog(interaction.guild, guildConfig, "👢 Usuario expulsado", \`**Usuario:** \${user.tag} (\${user.id})\\n**Moderador:** \${interaction.user.tag}\\n**Razón:** \${reason}\`, 0xed4245);
     }
 
     if (interaction.commandName === "timeout") {
@@ -75,100 +143,192 @@ module.exports = async function handleInteraction(interaction, context) {
       if (!member) return interaction.reply({ content: "❌ No encontré a ese miembro.", ephemeral: true });
       if (!member.moderatable) return interaction.reply({ content: "❌ No puedo aplicar timeout a ese usuario.", ephemeral: true });
       await member.timeout(minutes * 60 * 1000, reason);
-      await interaction.reply(`⏳ **${user.tag}** recibió timeout durante **${minutes} minutos**.`);
-      return sendLog(interaction.guild, guildConfig, "⏳ Timeout aplicado", `**Usuario:** ${user.tag}\n**Moderador:** ${interaction.user.tag}\n**Duración:** ${minutes} min\n**Razón:** ${reason}`, 0xfee75c);
+      await interaction.reply(\`⏳ **\${user.tag}** recibió timeout durante **\${minutes} minutos**.\`);
+      return sendLog(interaction.guild, guildConfig, "⏳ Timeout aplicado", \`**Usuario:** \${user.tag}\\n**Moderador:** \${interaction.user.tag}\\n**Duración:** \${minutes} min\\n**Razón:** \${reason}\`, 0xfee75c);
     }
 
     if (interaction.commandName === "clear") {
       const amount = interaction.options.getInteger("cantidad", true);
       await interaction.deferReply({ ephemeral: true });
       const deleted = await interaction.channel.bulkDelete(amount, true);
-      await interaction.editReply(`🧹 Eliminados **${deleted.size}** mensajes.`);
-      return sendLog(interaction.guild, guildConfig, "🧹 Mensajes eliminados", `**Moderador:** ${interaction.user.tag}\n**Cantidad:** ${deleted.size}`, 0xfee75c);
+      await interaction.editReply(\`🧹 Eliminados **\${deleted.size}** mensajes.\`);
+      return sendLog(interaction.guild, guildConfig, "🧹 Mensajes eliminados", \`**Moderador:** \${interaction.user.tag}\\n**Cantidad:** \${deleted.size}\`, 0xfee75c);
     }
 
     if (interaction.commandName === "ticket-panel" || interaction.commandName === "ticket-setup") {
+      const menu = new StringSelectMenuBuilder()
+        .setCustomId("ticket:category")
+        .setPlaceholder("Selecciona el motivo de tu ticket")
+        .addOptions(Object.entries(TICKET_TYPES).map(([value, type]) => ({
+          label: type.label,
+          value,
+          description: type.description,
+          emoji: type.emoji
+        })));
       const embed = new EmbedBuilder()
-        .setTitle("🎫 Soporte NexoCraft")
-        .setDescription("Pulsa el botón para abrir un ticket privado con el equipo de soporte.")
-        .setColor(0x5865f2);
-
-      const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId("ticket:create")
-          .setLabel("Abrir ticket")
-          .setEmoji("🎫")
-          .setStyle(ButtonStyle.Primary)
-      );
-
-      return interaction.reply({ embeds: [embed], components: [row] });
+        .setTitle("🎫 Aether | Studio™ • Centro de soporte")
+        .setDescription("Selecciona una categoría para continuar. Antes de crear el ticket, completarás un breve formulario para que el equipo pueda ayudarte.")
+        .addFields(Object.values(TICKET_TYPES).map(type => ({
+          name: \`\${type.emoji} \${type.label}\`,
+          value: type.description,
+          inline: true
+        })))
+        .setColor(0x168cff)
+        .setFooter({ text: "Aether | Studio™ • Soporte" });
+      return interaction.reply({
+        embeds: [embed],
+        components: [new ActionRowBuilder().addComponents(menu)]
+      });
     }
   }
 
-  if (!interaction.isButton()) return;
+  if (interaction.isStringSelectMenu() && interaction.customId === "ticket:category") {
+    const key = interaction.values[0];
+    const type = TICKET_TYPES[key];
+    if (!type) return interaction.reply({ content: "Categoría no válida.", ephemeral: true });
 
-  if (interaction.customId === "ticket:create") {
+    const modal = new ModalBuilder()
+      .setCustomId(\`ticket:form:\${key}\`)
+      .setTitle(\`Ticket • \${type.label}\`);
+
+    const first = new TextInputBuilder()
+      .setCustomId("ticket_details")
+      .setLabel(type.questions[0].slice(0, 45))
+      .setStyle(TextInputStyle.Paragraph)
+      .setPlaceholder("Escribe aquí los detalles...")
+      .setRequired(true)
+      .setMaxLength(1000);
+    const second = new TextInputBuilder()
+      .setCustomId("ticket_extra")
+      .setLabel(type.questions[1].slice(0, 45))
+      .setStyle(TextInputStyle.Paragraph)
+      .setPlaceholder("Añade información adicional (opcional)...")
+      .setRequired(false)
+      .setMaxLength(1000);
+
+    modal.addComponents(
+      new ActionRowBuilder().addComponents(first),
+      new ActionRowBuilder().addComponents(second)
+    );
+    return interaction.showModal(modal);
+  }
+
+  if (interaction.isModalSubmit() && interaction.customId.startsWith("ticket:form:")) {
+    const key = interaction.customId.split(":")[2];
+    const type = TICKET_TYPES[key];
+    if (!type) return interaction.reply({ content: "Categoría no válida.", ephemeral: true });
+
     const guild = interaction.guild;
     const currentConfig = getGuildConfig(guild.id, config);
     const category = currentConfig.ticketCategoryId ? guild.channels.cache.get(currentConfig.ticketCategoryId) : null;
     const supportRole = currentConfig.ticketSupportRoleId || null;
 
     const existing = guild.channels.cache.find(
-      c => c.type === ChannelType.GuildText && c.topic === `ticket-owner:${interaction.user.id}`
+      channel => channel.type === ChannelType.GuildText && channel.topic?.includes(\`ticket-owner:\${interaction.user.id}\`)
     );
     if (existing) {
-      return interaction.reply({ content: `❌ Ya tienes un ticket abierto: ${existing}`, ephemeral: true });
+      return interaction.reply({ content: \`❌ Ya tienes un ticket abierto: \${existing}\`, ephemeral: true });
     }
 
-    const safeName = interaction.user.username.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60) || "usuario";
-
+    await interaction.deferReply({ ephemeral: true });
+    const safeName = interaction.user.username.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 45) || "usuario";
     const permissionOverwrites = [
       { id: guild.roles.everyone.id, deny: ["ViewChannel"] },
-      { id: interaction.user.id, allow: ["ViewChannel", "SendMessages", "ReadMessageHistory"] }
+      { id: interaction.user.id, allow: ["ViewChannel", "SendMessages", "ReadMessageHistory", "AttachFiles"] }
     ];
-
     if (supportRole) {
       permissionOverwrites.push({
         id: supportRole,
-        allow: ["ViewChannel", "SendMessages", "ReadMessageHistory"]
+        allow: ["ViewChannel", "SendMessages", "ReadMessageHistory", "AttachFiles"]
       });
     }
 
     const channel = await guild.channels.create({
-      name: `ticket-${safeName}`,
+      name: \`ticket-\${key}-\${safeName}\`.slice(0, 95),
       type: ChannelType.GuildText,
-      parent: category?.id,
-      topic: `ticket-owner:${interaction.user.id}`,
-      permissionOverwrites
+      parent: category?.type === ChannelType.GuildCategory ? category.id : undefined,
+      topic: \`ticket-owner:\${interaction.user.id};ticket-category:\${key};ticket-claimed:none\`,
+      permissionOverwrites,
+      reason: \`Ticket \${type.label} abierto por \${interaction.user.tag}\`
     });
 
-    const closeRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId("ticket:close")
-        .setLabel("Cerrar ticket")
-        .setEmoji("🔒")
-        .setStyle(ButtonStyle.Danger)
+    const controls = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("ticket:claim").setLabel("Reclamar").setEmoji("🙋").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("ticket:close").setLabel("Cerrar").setEmoji("🔒").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("ticket:delete").setLabel("Eliminar").setEmoji("🗑️").setStyle(ButtonStyle.Danger)
     );
+    const details = interaction.fields.getTextInputValue("ticket_details");
+    const extra = interaction.fields.getTextInputValue("ticket_extra") || "No se añadió información adicional.";
 
     await channel.send({
-      content: `<@${interaction.user.id}>${supportRole ? ` <@&${supportRole}>` : ""}`,
+      content: \`<@\${interaction.user.id}>\${supportRole ? \` <@&\${supportRole}>\` : ""}\`,
       embeds: [
         new EmbedBuilder()
-          .setTitle("🎫 Ticket abierto")
-          .setDescription("Explica tu problema con todos los detalles posibles. El equipo te ayudará aquí.")
-          .setColor(0x5865f2)
+          .setTitle(\`\${type.emoji} Ticket de \${type.label}\`)
+          .setDescription(\`**Usuario:** <@\${interaction.user.id}>\\n**Categoría:** \${type.label}\\n\\n**\${type.questions[0]}**\\n\${details}\\n\\n**\${type.questions[1]}**\\n\${extra}\`)
+          .setColor(0x168cff)
+          .setFooter({ text: "Aether | Studio™ • Centro de soporte" })
+          .setTimestamp()
       ],
-      components: [closeRow]
+      components: [controls]
     });
 
-    await interaction.reply({ content: `✅ Ticket creado: ${channel}`, ephemeral: true });
-    return sendLog(guild, getGuildConfig(guild.id, config), "🎫 Ticket creado", `**Usuario:** ${interaction.user.tag}\n**Canal:** ${channel}`, 0x57f287);
+    await interaction.editReply({ content: \`✅ Tu ticket de **\${type.label}** fue creado: \${channel}\` });
+    return sendLog(guild, currentConfig, "🎫 Ticket creado", \`**Usuario:** \${interaction.user.tag}\\n**Categoría:** \${type.label}\\n**Canal:** \${channel}\`, 0x168cff);
+  }
+
+  if (!interaction.isButton()) return;
+
+  if (interaction.customId === "ticket:claim") {
+    const currentConfig = getGuildConfig(interaction.guild.id, config);
+    if (!isStaff(interaction.member, currentConfig.ticketSupportRoleId)) {
+      return interaction.reply({ content: "❌ Solo el equipo de soporte puede reclamar este ticket.", ephemeral: true });
+    }
+    const claimed = interaction.channel.topic?.match(/ticket-claimed:(\d+)/)?.[1];
+    if (claimed && claimed !== "none") {
+      return interaction.reply({ content: \`Este ticket ya fue reclamado por <@\${claimed}>.\`, ephemeral: true });
+    }
+    await interaction.channel.setTopic((interaction.channel.topic || "").replace("ticket-claimed:none", \`ticket-claimed:\${interaction.user.id}\`));
+    await interaction.reply({ content: \`🙋 Ticket reclamado por <@\${interaction.user.id}>.\` });
+    return sendLog(interaction.guild, currentConfig, "🙋 Ticket reclamado", \`**Canal:** \${interaction.channel}\\n**Responsable:** \${interaction.user.tag}\`, 0x168cff);
   }
 
   if (interaction.customId === "ticket:close") {
     const channel = interaction.channel;
-    await interaction.reply("🔒 Cerrando ticket en 5 segundos...");
-    await sendLog(interaction.guild, getGuildConfig(interaction.guild.id, config), "🔒 Ticket cerrado", `**Canal:** ${channel.name}\n**Cerrado por:** ${interaction.user.tag}`, 0xed4245);
-    setTimeout(() => channel.delete("Ticket cerrado").catch(() => {}), 5000);
+    const ownerId = getTicketOwner(channel);
+    const currentConfig = getGuildConfig(interaction.guild.id, config);
+    if (interaction.user.id !== ownerId && !isStaff(interaction.member, currentConfig.ticketSupportRoleId)) {
+      return interaction.reply({ content: "❌ Solo quien abrió el ticket o el equipo de soporte puede cerrarlo.", ephemeral: true });
+    }
+    await interaction.deferReply();
+    if (ownerId) {
+      await channel.permissionOverwrites.edit(ownerId, { SendMessages: false }).catch(() => {});
+    }
+    const transcript = await makeTranscript(channel);
+    const attachment = new AttachmentBuilder(Buffer.from(transcript, "utf8"), {
+      name: \`transcript-\${channel.id}.txt\`,
+      description: "Transcripción del ticket"
+    });
+    const logChannel = currentConfig.modLogChannelId
+      ? interaction.guild.channels.cache.get(currentConfig.modLogChannelId)
+      : null;
+    if (logChannel?.isTextBased()) {
+      await logChannel.send({
+        content: \`🔒 Ticket cerrado: **\${channel.name}**\\nCerrado por: <@\${interaction.user.id}>\`,
+        files: [attachment]
+      }).catch(() => {});
+    }
+    await interaction.editReply("🔒 Ticket cerrado. El usuario ya no puede escribir. El equipo puede eliminarlo cuando corresponda.");
+    return sendLog(interaction.guild, currentConfig, "🔒 Ticket cerrado", \`**Canal:** \${channel.name}\\n**Cerrado por:** \${interaction.user.tag}\`, 0xfee75c);
+  }
+
+  if (interaction.customId === "ticket:delete") {
+    const currentConfig = getGuildConfig(interaction.guild.id, config);
+    if (!isStaff(interaction.member, currentConfig.ticketSupportRoleId)) {
+      return interaction.reply({ content: "❌ Solo el equipo de soporte puede eliminar tickets.", ephemeral: true });
+    }
+    await interaction.reply({ content: "🗑️ Eliminando el canal del ticket..." });
+    await sendLog(interaction.guild, currentConfig, "🗑️ Ticket eliminado", \`**Canal:** \${interaction.channel.name}\\n**Eliminado por:** \${interaction.user.tag}\`, 0xed4245);
+    return interaction.channel.delete("Ticket eliminado por el equipo de soporte");
   }
 };
