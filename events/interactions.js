@@ -71,9 +71,9 @@ async function makeTranscript(channel) {
     const stamp = new Date(message.createdTimestamp).toISOString();
     const attachments = [...message.attachments.values()].map(file => file.url).join(" ");
     const body = message.content || "";
-    return \`[\${stamp}] \${message.author?.tag || "Usuario"}: \${body}\${attachments ? \` | Archivos: \${attachments}\` : ""}\`;
+    return `[${stamp}] ${message.author?.tag || "Usuario"}: ${body}${attachments ? ` | Archivos: ${attachments}` : ""}`;
   });
-  return lines.join("\\n") || "El ticket no contiene mensajes.";
+  return lines.join("\n") || "El ticket no contiene mensajes.";
 }
 
 module.exports = async function handleInteraction(interaction, context) {
@@ -107,7 +107,7 @@ module.exports = async function handleInteraction(interaction, context) {
         "Categoría de tickets: " + (c.ticketCategoryId ? "<#" + c.ticketCategoryId + ">" : "No configurado"),
         "Rol de soporte: " + (c.ticketSupportRoleId ? "<@&" + c.ticketSupportRoleId + ">" : "No configurado"),
         "Mensajes de despedida: Desactivados"
-      ].join("\\n"), ephemeral: true });
+      ].join("\n"), ephemeral: true });
     }
 
     const handler = handlers[interaction.commandName];
@@ -120,8 +120,8 @@ module.exports = async function handleInteraction(interaction, context) {
       if (!member) return interaction.reply({ content: "❌ No encontré a ese miembro.", ephemeral: true });
       if (!member.bannable) return interaction.reply({ content: "❌ No puedo banear a ese usuario. Revisa la jerarquía.", ephemeral: true });
       await member.ban({ reason });
-      await interaction.reply(\`🔨 **\${user.tag}** fue baneado. Razón: **\${reason}**\`);
-      return sendLog(interaction.guild, guildConfig, "🔨 Usuario baneado", \`**Usuario:** \${user.tag} (\${user.id})\\n**Moderador:** \${interaction.user.tag}\\n**Razón:** \${reason}\`, 0xed4245);
+      await interaction.reply(`🔨 **${user.tag}** fue baneado. Razón: **${reason}**`);
+      return sendLog(interaction.guild, guildConfig, "🔨 Usuario baneado", `**Usuario:** ${user.tag} (${user.id})\n**Moderador:** ${interaction.user.tag}\n**Razón:** ${reason}`, 0xed4245);
     }
 
     if (interaction.commandName === "kick") {
@@ -131,8 +131,8 @@ module.exports = async function handleInteraction(interaction, context) {
       if (!member) return interaction.reply({ content: "❌ No encontré a ese miembro.", ephemeral: true });
       if (!member.kickable) return interaction.reply({ content: "❌ No puedo expulsar a ese usuario. Revisa la jerarquía.", ephemeral: true });
       await member.kick(reason);
-      await interaction.reply(\`👢 **\${user.tag}** fue expulsado. Razón: **\${reason}**\`);
-      return sendLog(interaction.guild, guildConfig, "👢 Usuario expulsado", \`**Usuario:** \${user.tag} (\${user.id})\\n**Moderador:** \${interaction.user.tag}\\n**Razón:** \${reason}\`, 0xed4245);
+      await interaction.reply(`👢 **${user.tag}** fue expulsado. Razón: **${reason}**`);
+      return sendLog(interaction.guild, guildConfig, "👢 Usuario expulsado", `**Usuario:** ${user.tag} (${user.id})\n**Moderador:** ${interaction.user.tag}\n**Razón:** ${reason}`, 0xed4245);
     }
 
     if (interaction.commandName === "timeout") {
@@ -143,16 +143,16 @@ module.exports = async function handleInteraction(interaction, context) {
       if (!member) return interaction.reply({ content: "❌ No encontré a ese miembro.", ephemeral: true });
       if (!member.moderatable) return interaction.reply({ content: "❌ No puedo aplicar timeout a ese usuario.", ephemeral: true });
       await member.timeout(minutes * 60 * 1000, reason);
-      await interaction.reply(\`⏳ **\${user.tag}** recibió timeout durante **\${minutes} minutos**.\`);
-      return sendLog(interaction.guild, guildConfig, "⏳ Timeout aplicado", \`**Usuario:** \${user.tag}\\n**Moderador:** \${interaction.user.tag}\\n**Duración:** \${minutes} min\\n**Razón:** \${reason}\`, 0xfee75c);
+      await interaction.reply(`⏳ **${user.tag}** recibió timeout durante **${minutes} minutos**.`);
+      return sendLog(interaction.guild, guildConfig, "⏳ Timeout aplicado", `**Usuario:** ${user.tag}\n**Moderador:** ${interaction.user.tag}\n**Duración:** ${minutes} min\n**Razón:** ${reason}`, 0xfee75c);
     }
 
     if (interaction.commandName === "clear") {
       const amount = interaction.options.getInteger("cantidad", true);
       await interaction.deferReply({ ephemeral: true });
       const deleted = await interaction.channel.bulkDelete(amount, true);
-      await interaction.editReply(\`🧹 Eliminados **\${deleted.size}** mensajes.\`);
-      return sendLog(interaction.guild, guildConfig, "🧹 Mensajes eliminados", \`**Moderador:** \${interaction.user.tag}\\n**Cantidad:** \${deleted.size}\`, 0xfee75c);
+      await interaction.editReply(`🧹 Eliminados **${deleted.size}** mensajes.`);
+      return sendLog(interaction.guild, guildConfig, "🧹 Mensajes eliminados", `**Moderador:** ${interaction.user.tag}\n**Cantidad:** ${deleted.size}`, 0xfee75c);
     }
 
     if (interaction.commandName === "ticket-panel" || interaction.commandName === "ticket-setup") {
@@ -169,7 +169,7 @@ module.exports = async function handleInteraction(interaction, context) {
         .setTitle("🎫 Aether | Studio™ • Centro de soporte")
         .setDescription("Selecciona una categoría para continuar. Antes de crear el ticket, completarás un breve formulario para que el equipo pueda ayudarte.")
         .addFields(Object.values(TICKET_TYPES).map(type => ({
-          name: \`\${type.emoji} \${type.label}\`,
+          name: `${type.emoji} ${type.label}`,
           value: type.description,
           inline: true
         })))
@@ -188,8 +188,8 @@ module.exports = async function handleInteraction(interaction, context) {
     if (!type) return interaction.reply({ content: "Categoría no válida.", ephemeral: true });
 
     const modal = new ModalBuilder()
-      .setCustomId(\`ticket:form:\${key}\`)
-      .setTitle(\`Ticket • \${type.label}\`);
+      .setCustomId(`ticket:form:${key}`)
+      .setTitle(`Ticket • ${type.label}`);
 
     const first = new TextInputBuilder()
       .setCustomId("ticket_details")
@@ -224,10 +224,10 @@ module.exports = async function handleInteraction(interaction, context) {
     const supportRole = currentConfig.ticketSupportRoleId || null;
 
     const existing = guild.channels.cache.find(
-      channel => channel.type === ChannelType.GuildText && channel.topic?.includes(\`ticket-owner:\${interaction.user.id}\`)
+      channel => channel.type === ChannelType.GuildText && channel.topic?.includes(`ticket-owner:${interaction.user.id}`)
     );
     if (existing) {
-      return interaction.reply({ content: \`❌ Ya tienes un ticket abierto: \${existing}\`, ephemeral: true });
+      return interaction.reply({ content: `❌ Ya tienes un ticket abierto: ${existing}`, ephemeral: true });
     }
 
     await interaction.deferReply({ ephemeral: true });
@@ -244,12 +244,12 @@ module.exports = async function handleInteraction(interaction, context) {
     }
 
     const channel = await guild.channels.create({
-      name: \`ticket-\${key}-\${safeName}\`.slice(0, 95),
+      name: `ticket-${key}-${safeName}`.slice(0, 95),
       type: ChannelType.GuildText,
       parent: category?.type === ChannelType.GuildCategory ? category.id : undefined,
-      topic: \`ticket-owner:\${interaction.user.id};ticket-category:\${key};ticket-claimed:none\`,
+      topic: `ticket-owner:${interaction.user.id};ticket-category:${key};ticket-claimed:none`,
       permissionOverwrites,
-      reason: \`Ticket \${type.label} abierto por \${interaction.user.tag}\`
+      reason: `Ticket ${type.label} abierto por ${interaction.user.tag}`
     });
 
     const controls = new ActionRowBuilder().addComponents(
@@ -261,11 +261,11 @@ module.exports = async function handleInteraction(interaction, context) {
     const extra = interaction.fields.getTextInputValue("ticket_extra") || "No se añadió información adicional.";
 
     await channel.send({
-      content: \`<@\${interaction.user.id}>\${supportRole ? \` <@&\${supportRole}>\` : ""}\`,
+      content: `<@${interaction.user.id}>${supportRole ? ` <@&${supportRole}>` : ""}`,
       embeds: [
         new EmbedBuilder()
-          .setTitle(\`\${type.emoji} Ticket de \${type.label}\`)
-          .setDescription(\`**Usuario:** <@\${interaction.user.id}>\\n**Categoría:** \${type.label}\\n\\n**\${type.questions[0]}**\\n\${details}\\n\\n**\${type.questions[1]}**\\n\${extra}\`)
+          .setTitle(`${type.emoji} Ticket de ${type.label}`)
+          .setDescription(`**Usuario:** <@${interaction.user.id}>\n**Categoría:** ${type.label}\n\n**${type.questions[0]}**\n${details}\n\n**${type.questions[1]}**\n${extra}`)
           .setColor(0x168cff)
           .setFooter({ text: "Aether | Studio™ • Centro de soporte" })
           .setTimestamp()
@@ -273,8 +273,8 @@ module.exports = async function handleInteraction(interaction, context) {
       components: [controls]
     });
 
-    await interaction.editReply({ content: \`✅ Tu ticket de **\${type.label}** fue creado: \${channel}\` });
-    return sendLog(guild, currentConfig, "🎫 Ticket creado", \`**Usuario:** \${interaction.user.tag}\\n**Categoría:** \${type.label}\\n**Canal:** \${channel}\`, 0x168cff);
+    await interaction.editReply({ content: `✅ Tu ticket de **${type.label}** fue creado: ${channel}` });
+    return sendLog(guild, currentConfig, "🎫 Ticket creado", `**Usuario:** ${interaction.user.tag}\n**Categoría:** ${type.label}\n**Canal:** ${channel}`, 0x168cff);
   }
 
   if (!interaction.isButton()) return;
@@ -286,11 +286,11 @@ module.exports = async function handleInteraction(interaction, context) {
     }
     const claimed = interaction.channel.topic?.match(/ticket-claimed:(\d+)/)?.[1];
     if (claimed && claimed !== "none") {
-      return interaction.reply({ content: \`Este ticket ya fue reclamado por <@\${claimed}>.\`, ephemeral: true });
+      return interaction.reply({ content: `Este ticket ya fue reclamado por <@${claimed}>.`, ephemeral: true });
     }
-    await interaction.channel.setTopic((interaction.channel.topic || "").replace("ticket-claimed:none", \`ticket-claimed:\${interaction.user.id}\`));
-    await interaction.reply({ content: \`🙋 Ticket reclamado por <@\${interaction.user.id}>.\` });
-    return sendLog(interaction.guild, currentConfig, "🙋 Ticket reclamado", \`**Canal:** \${interaction.channel}\\n**Responsable:** \${interaction.user.tag}\`, 0x168cff);
+    await interaction.channel.setTopic((interaction.channel.topic || "").replace("ticket-claimed:none", `ticket-claimed:${interaction.user.id}`));
+    await interaction.reply({ content: `🙋 Ticket reclamado por <@${interaction.user.id}>.` });
+    return sendLog(interaction.guild, currentConfig, "🙋 Ticket reclamado", `**Canal:** ${interaction.channel}\n**Responsable:** ${interaction.user.tag}`, 0x168cff);
   }
 
   if (interaction.customId === "ticket:close") {
@@ -307,7 +307,7 @@ module.exports = async function handleInteraction(interaction, context) {
     await channel.setTopic((channel.topic || "") + ";ticket-status:closed").catch(() => {});
     const transcript = await makeTranscript(channel);
     const attachment = new AttachmentBuilder(Buffer.from(transcript, "utf8"), {
-      name: \`transcript-\${channel.id}.txt\`,
+      name: `transcript-${channel.id}.txt`,
       description: "Transcripción del ticket"
     });
     const logChannel = currentConfig.modLogChannelId
@@ -315,7 +315,7 @@ module.exports = async function handleInteraction(interaction, context) {
       : null;
     if (logChannel?.isTextBased()) {
       await logChannel.send({
-        content: \`🔒 Ticket cerrado: **\${channel.name}**\\nCerrado por: <@\${interaction.user.id}>\`,
+        content: `🔒 Ticket cerrado: **${channel.name}**\nCerrado por: <@${interaction.user.id}>`,
         files: [attachment]
       }).catch(() => {});
     }
@@ -328,7 +328,7 @@ module.exports = async function handleInteraction(interaction, context) {
     );
     await interaction.message.edit({ components: updatedRows }).catch(() => {});
     await interaction.editReply("🔒 Ticket cerrado. El usuario ya no puede escribir. El equipo puede eliminarlo cuando corresponda.");
-    return sendLog(interaction.guild, currentConfig, "🔒 Ticket cerrado", \`**Canal:** \${channel.name}\\n**Cerrado por:** \${interaction.user.tag}\`, 0xfee75c);
+    return sendLog(interaction.guild, currentConfig, "🔒 Ticket cerrado", `**Canal:** ${channel.name}\n**Cerrado por:** ${interaction.user.tag}`, 0xfee75c);
   }
 
   if (interaction.customId === "ticket:delete") {
@@ -337,7 +337,7 @@ module.exports = async function handleInteraction(interaction, context) {
       return interaction.reply({ content: "❌ Solo el equipo de soporte puede eliminar tickets.", ephemeral: true });
     }
     await interaction.reply({ content: "🗑️ Eliminando el canal del ticket..." });
-    await sendLog(interaction.guild, currentConfig, "🗑️ Ticket eliminado", \`**Canal:** \${interaction.channel.name}\\n**Eliminado por:** \${interaction.user.tag}\`, 0xed4245);
+    await sendLog(interaction.guild, currentConfig, "🗑️ Ticket eliminado", `**Canal:** ${interaction.channel.name}\n**Eliminado por:** ${interaction.user.tag}`, 0xed4245);
     return interaction.channel.delete("Ticket eliminado por el equipo de soporte");
   }
 };
