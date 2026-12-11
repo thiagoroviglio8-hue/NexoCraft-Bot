@@ -14,4 +14,15 @@ const show = new SlashCommandBuilder()
   .setDescription("Muestra la configuración de este servidor.")
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild);
 
-module.exports = [configure.toJSON(), show.toJSON()];
+const welcomeConfig = new SlashCommandBuilder()
+  .setName("bienvenida-config")
+  .setDescription("Personaliza el mensaje de bienvenida.")
+  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  .addChannelOption(o=>o.setName("canal").setDescription("Canal de bienvenida.").addChannelTypes(ChannelType.GuildText).setRequired(false))
+  .addStringOption(o=>o.setName("titulo").setDescription("Título del embed.").setMaxLength(256).setRequired(false))
+  .addStringOption(o=>o.setName("mensaje").setDescription("Admite {usuario}, {servidor} y {miembros}.").setMaxLength(1800).setRequired(false))
+  .addStringOption(o=>o.setName("imagen").setDescription("URL de imagen; escribe quitar para eliminarla.").setMaxLength(500).setRequired(false))
+  .addStringOption(o=>o.setName("color").setDescription("Color hexadecimal, por ejemplo #168CFF.").setMaxLength(7).setRequired(false))
+  .addBooleanOption(o=>o.setName("habilitada").setDescription("Activa o desactiva las bienvenidas.").setRequired(false));
+
+module.exports = [configure.toJSON(), show.toJSON(), welcomeConfig.toJSON()];
