@@ -1,15 +1,15 @@
-# 🤖 Aether | Studio™
+# 🤖 ØRVYNT
 
-Bot de Discord para **Aether | Studio™**, desarrollado con **Node.js 20+** y **discord.js v14**.
+Bot de Discord para **ØRVYNT**, desarrollado con **Node.js 20+** y **discord.js v14**.
 
 ## Funciones
 
 - Comandos slash globales: `/help`, `/ping`, `/serverinfo`, `/userinfo`.
 - Moderación: `/ban`, `/kick`, `/timeout`, `/clear`.
-- Configuración independiente por servidor: `/configurar` y `/configuracion`.
-- Bienvenida configurable.
+- Configuración independiente por servidor: `/configurar`, `/configuracion` y `/bienvenida-config`.
+- Bienvenida configurable desde Discord: canal, título, mensaje, color e imagen.
 - Sin mensajes de despedida.
-- Sistema de tickets con seis categorías, formularios, canales privados, reclamación, cierre, eliminación y transcripciones.
+- Sistema de tickets con categorías configurables desde Discord, formularios, canales privados, reclamación, cierre, eliminación y transcripciones.
 - Logs de moderación y tickets.
 - Sorteos con botón para participar, varios ganadores, duración de minutos/horas/días y anuncio automático del resultado. Los sorteos activos se restauran tras reiniciar el bot si el hosting conserva el almacenamiento.
 
@@ -53,7 +53,9 @@ La configuración por servidor se almacena en `data/guild-config.json`. Si el ho
 
 ## Panel y categorías de tickets
 
-Ejecuta `/ticket-panel` o `/ticket-setup` en el canal donde quieras publicar el panel. Las categorías disponibles son:
+Usa `/ticket-config` para agregar, editar o eliminar categorías, sus nombres, descripciones, emojis y las dos preguntas del formulario. Se admiten hasta 25 categorías.
+
+Configura primero las categorías con `/ticket-config` y luego ejecuta `/ticket-panel` o `/ticket-setup` para publicar el menú actualizado. Las categorías disponibles son:
 
 1. Soporte
 2. Reportar errores
@@ -63,6 +65,10 @@ Ejecuta `/ticket-panel` o `/ticket-setup` en el canal donde quieras publicar el 
 6. Promoción
 
 Al elegir una categoría, el usuario completa un formulario. El bot crea un canal privado para el usuario y el equipo de soporte. El equipo puede reclamarlo, cerrarlo y eliminarlo. Al cerrar, se genera una transcripción de los últimos 100 mensajes y se envía al canal de logs configurado.
+
+## Bienvenidas
+
+Usa `/bienvenida-config` para cambiar el canal, título, mensaje, imagen (URL HTTP/HTTPS), color hexadecimal y activar o desactivar las bienvenidas. Variables disponibles: `{usuario}`, `{servidor}` y `{miembros}`. Para quitar la imagen, escribe `quitar`.
 
 ## Sorteos
 
