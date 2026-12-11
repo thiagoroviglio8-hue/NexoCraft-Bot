@@ -54,6 +54,13 @@ const TICKET_TYPES = {
   }
 };
 
+function getTicketTypes(guildConfig) {
+  return { ...TICKET_TYPES, ...(guildConfig.ticketTypes || {}) };
+}
+function isValidImageUrl(value) {
+  try { const url = new URL(value); return ["http:", "https:"].includes(url.protocol); }
+  catch { return false; }
+}
 function isStaff(interaction, roleId) {
   const member = interaction.member;
   const hasManageChannels = interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels) ||
@@ -106,10 +113,56 @@ module.exports = async function handleInteraction(interaction, context) {
       return interaction.reply({ content: "✅ Configuración guardada para **" + interaction.guild.name + "**.", ephemeral: true });
     }
 
+
+    if (interaction.commandName === "ticket-config") {
+      const action = interaction.options.getString("accion", true);
+      const key = interaction.options.getString("clave", true).toLowerCase();
+      if (!/^[a-z0-9_-]{2,20}$/.test(key)) return interaction.reply({ content: "❌ La clave debe tener 2-20 caracteres: letras, números, guion o guion bajo.", ephemeral: true });
+      const current = getGuildConfig(interaction.guildId, config);
+      const types = getTicketTypes(current);
+      if (action === "eliminar") {
+        if (!types[key]) return interaction.reply({ content: "❌ No existe esa categoría.", ephemeral: true });
+        if (Object.keys(types).length <= 1) return interaction.reply({ content: "❌ Debe quedar al menos una categoría.", ephemeral: true });
+        const updated = { ...types }; delete updated[key];
+        setGuildConfig(interaction.guildId, { ticketTypes: updated });
+        return interaction.reply({ content: `✅ Categoría **${key}** eliminada. Publica un panel nuevo para aplicar los cambios.`, ephemeral: true });
+      }
+      const label=interaction.options.getString("nombre"), description=interaction.options.getString("descripcion");
+      const q1=interaction.options.getString("pregunta1"), q2=interaction.options.getString("pregunta2"), emoji=interaction.options.getString("emoji");
+      const exists=Boolean(types[key]);
+      if (action==="agregar" && exists) return interaction.reply({content:"❌ Esa clave ya existe. Usa editar.",ephemeral:true});
+      if (action==="editar" && !exists) return interaction.reply({content:"❌ No existe esa categoría. Usa agregar.",ephemeral:true});
+      if (action==="agregar" && Object.keys(types).length>=25) return interaction.reply({content:"❌ Discord permite como máximo 25 categorías.",ephemeral:true});
+      const old=types[key] || {label:key,emoji:"🎫",description:"Solicita ayuda al equipo.",questions:["¿En qué podemos ayudarte?","¿Hay algo más que debamos saber?"]};
+      const next={label:(label??old.label).slice(0,100),emoji:emoji??old.emoji,description:(description??old.description).slice(0,100),questions:[(q1??old.questions[0]).slice(0,45),(q2??old.questions[1]).slice(0,45)]};
+      if (!next.label.trim() || !next.description.trim() || !next.questions.every(q=>q.trim())) return interaction.reply({content:"❌ El nombre, descripción y preguntas no pueden quedar vacíos.",ephemeral:true});
+      setGuildConfig(interaction.guildId,{ticketTypes:{...types,[key]:next}});
+      return interaction.reply({content:`✅ Categoría **${next.label}** ${exists?"actualizada":"añadida"}. Publica un panel nuevo para aplicar los cambios.`,ephemeral:true});
+    }
+
+    if (interaction.commandName === "bienvenida-config") {
+      const patch={};
+      const channel=interaction.options.getChannel("canal"), title=interaction.options.getString("titulo"), message=interaction.options.getString("mensaje");
+      const image=interaction.options.getString("imagen"), color=interaction.options.getString("color"), enabled=interaction.options.getBoolean("habilitada");
+      if(channel) patch.welcomeChannelId=channel.id;
+      if(title!==null) patch.welcomeTitle=title.slice(0,256);
+      if(message!==null) patch.welcomeMessage=message.slice(0,1800);
+      if(image!==null) {
+        if(["ninguna","none","quitar"].includes(image.toLowerCase())) patch.welcomeImageUrl="";
+        else if(!isValidImageUrl(image)) return interaction.reply({content:"❌ La imagen debe ser un enlace HTTP o HTTPS válido.",ephemeral:true});
+        else patch.welcomeImageUrl=image;
+      }
+      if(color!==null) { const hex=color.replace(/^#/,""); if(!/^[0-9a-fA-F]{6}$/.test(hex)) return interaction.reply({content:"❌ Usa un color hexadecimal, por ejemplo #168CFF.",ephemeral:true}); patch.welcomeColor=parseInt(hex,16); }
+      if(enabled!==null) patch.welcomeEnabled=enabled;
+      if(!Object.keys(patch).length) return interaction.reply({content:"Indica al menos una opción para modificar.",ephemeral:true});
+      setGuildConfig(interaction.guildId,patch);
+      return interaction.reply({content:"✅ Bienvenida actualizada. Variables disponibles: {usuario}, {servidor} y {miembros}.",ephemeral:true});
+    }
+
     if (interaction.commandName === "configuracion") {
       const c = getGuildConfig(interaction.guildId, config);
       return interaction.reply({ content: [
-        "**⚙️ Configuración de Aether | Studio™**",
+        "**⚙️ Configuración de ØRVYNT**",
         "Bienvenida: " + (c.welcomeChannelId ? "<#" + c.welcomeChannelId + ">" : "No configurado"),
         "Logs: " + (c.modLogChannelId ? "<#" + c.modLogChannelId + ">" : "No configurado"),
         "Categoría de tickets: " + (c.ticketCategoryId ? "<#" + c.ticketCategoryId + ">" : "No configurado"),
@@ -190,25 +243,26 @@ module.exports = async function handleInteraction(interaction, context) {
     }
 
     if (interaction.commandName === "ticket-panel" || interaction.commandName === "ticket-setup") {
+      const ticketTypes = getTicketTypes(guildConfig);
       const menu = new StringSelectMenuBuilder()
         .setCustomId("ticket:category")
         .setPlaceholder("Selecciona el motivo de tu ticket")
-        .addOptions(Object.entries(TICKET_TYPES).map(([value, type]) => ({
+        .addOptions(Object.entries(ticketTypes).map(([value, type]) => ({
           label: type.label,
           value,
           description: type.description,
           emoji: type.emoji
         })));
       const embed = new EmbedBuilder()
-        .setTitle("🎫 Aether | Studio™ • Centro de soporte")
+        .setTitle("🎫 ØRVYNT • Centro de soporte")
         .setDescription("Selecciona una categoría para continuar. Antes de crear el ticket, completarás un breve formulario para que el equipo pueda ayudarte.")
-        .addFields(Object.values(TICKET_TYPES).map(type => ({
+        .addFields(Object.values(ticketTypes).map(type => ({
           name: `${type.emoji} ${type.label}`,
           value: type.description,
           inline: true
         })))
         .setColor(0x168cff)
-        .setFooter({ text: "Aether | Studio™ • Soporte" });
+        .setFooter({ text: "ØRVYNT • Soporte" });
       return interaction.reply({
         embeds: [embed],
         components: [new ActionRowBuilder().addComponents(menu)]
@@ -218,7 +272,8 @@ module.exports = async function handleInteraction(interaction, context) {
 
   if (interaction.isStringSelectMenu() && interaction.customId === "ticket:category") {
     const key = interaction.values[0];
-    const type = TICKET_TYPES[key];
+    const currentConfig = getGuildConfig(interaction.guildId, config);
+    const type = getTicketTypes(currentConfig)[key];
     if (!type) return interaction.reply({ content: "Categoría no válida.", ephemeral: true });
 
     const modal = new ModalBuilder()
@@ -249,7 +304,8 @@ module.exports = async function handleInteraction(interaction, context) {
 
   if (interaction.isModalSubmit() && interaction.customId.startsWith("ticket:form:")) {
     const key = interaction.customId.split(":")[2];
-    const type = TICKET_TYPES[key];
+    const currentConfig = getGuildConfig(interaction.guildId, config);
+    const type = getTicketTypes(currentConfig)[key];
     if (!type) return interaction.reply({ content: "Categoría no válida.", ephemeral: true });
 
     const guild = interaction.guild;
@@ -302,7 +358,7 @@ module.exports = async function handleInteraction(interaction, context) {
           .setTitle(`${type.emoji} Ticket de ${type.label}`)
           .setDescription(`**Usuario:** <@${interaction.user.id}>\n**Categoría:** ${type.label}\n\n**${type.questions[0]}**\n${details}\n\n**${type.questions[1]}**\n${extra}`)
           .setColor(0x168cff)
-          .setFooter({ text: "Aether | Studio™ • Centro de soporte" })
+          .setFooter({ text: "ØRVYNT • Centro de soporte" })
           .setTimestamp()
       ],
       components: [controls]
