@@ -21,7 +21,13 @@ function getGuildConfig(guildId, defaults = {}) {
     welcomeChannelId: saved.welcomeChannelId ?? defaults.welcomeChannelId,
     modLogChannelId: saved.modLogChannelId ?? defaults.modLogChannelId,
     ticketCategoryId: saved.ticketCategoryId ?? defaults.ticketCategoryId,
-    ticketSupportRoleId: saved.ticketSupportRoleId ?? defaults.ticketSupportRoleId
+    ticketSupportRoleId: saved.ticketSupportRoleId ?? defaults.ticketSupportRoleId,
+    ticketTypes: saved.ticketTypes ?? {},
+    welcomeEnabled: saved.welcomeEnabled ?? true,
+    welcomeTitle: saved.welcomeTitle ?? "¡Tenemos una nueva incorporación!",
+    welcomeMessage: saved.welcomeMessage ?? "¡Qué bueno tenerte por aquí, {usuario}!\\n\\nTe damos la bienvenida a **{servidor}**. Esta comunidad también es tuya: participa, conoce a los demás y disfruta de todo lo que tenemos preparado.",
+    welcomeImageUrl: saved.welcomeImageUrl ?? "",
+    welcomeColor: saved.welcomeColor ?? 0x168cff
   };
 }
 
