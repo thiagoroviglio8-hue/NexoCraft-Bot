@@ -55,7 +55,7 @@ const TICKET_TYPES = {
 };
 
 function getTicketTypes(guildConfig) {
-  return { ...TICKET_TYPES, ...(guildConfig.ticketTypes || {}) };
+  return guildConfig.ticketTypes || TICKET_TYPES;
 }
 function isValidImageUrl(value) {
   try { const url = new URL(value); return ["http:", "https:"].includes(url.protocol); }
