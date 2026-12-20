@@ -4,7 +4,7 @@ Bot de Discord para **Aether | Studio™**, desarrollado con **Node.js 20+** y *
 
 ## Funciones
 
-- Comandos slash globales: `/help`, `/ping`, `/serverinfo`, `/userinfo`.
+- Comandos slash globales: `/help`, `/ping`, `/serverinfo`, `/userinfo` y `/revive` (con opción controlada de `@everyone` o `@here`).
 - Moderación: `/ban`, `/kick`, `/timeout`, `/clear`.
 - Configuración independiente por servidor: `/configurar` y `/configuracion`.
 - Bienvenida configurable.
@@ -84,6 +84,7 @@ Activa **Server Members Intent** en Discord Developer Portal para que funcione l
 Permisos recomendados para el bot:
 - View Channels
 - Send Messages
+- Mention Everyone (solo si quieres que el bot pueda ejecutar menciones `@everyone` y `@here` con `/revive`)
 - Read Message History
 - Embed Links
 - Attach Files
