@@ -75,11 +75,11 @@ module.exports.handlers = {
     }
 
     const prefix = mention === "everyone" ? "@everyone " : mention === "here" ? "@here " : "";
-    await interaction.reply({ content: "✅ Mensaje de revive publicado.", ephemeral: true });
-    return interaction.channel.send({
+    await interaction.channel.send({
       content: prefix + message,
       allowedMentions: { parse: mention === "none" ? [] : ["everyone"] }
     });
+    return interaction.reply({ content: "✅ Mensaje de revive publicado.", ephemeral: true });
   },
 
   async serverinfo(interaction) {
