@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require("discord.js");
 
 module.exports = [
   new SlashCommandBuilder().setName("help").setDescription("Muestra la ayuda de Aether | Studio™."),
@@ -7,7 +7,24 @@ module.exports = [
   new SlashCommandBuilder()
     .setName("userinfo")
     .setDescription("Muestra información de un usuario.")
-    .addUserOption(o => o.setName("usuario").setDescription("Usuario a consultar.").setRequired(false))
+    .addUserOption(o => o.setName("usuario").setDescription("Usuario a consultar.").setRequired(false)),
+  new SlashCommandBuilder()
+    .setName("revive")
+    .setDescription("Publica un mensaje para reactivar el chat.")
+    .addStringOption(o => o
+      .setName("mensaje")
+      .setDescription("Texto que quieres publicar.")
+      .setRequired(false)
+      .setMaxLength(1800))
+    .addStringOption(o => o
+      .setName("mencion")
+      .setDescription("A quién mencionar.")
+      .setRequired(false)
+      .addChoices(
+        { name: "Sin mención", value: "none" },
+        { name: "@everyone", value: "everyone" },
+        { name: "@here", value: "here" }
+      ))
 ].map(command => command.toJSON());
 
 module.exports.handlers = {
@@ -20,6 +37,7 @@ module.exports.handlers = {
         "`/ping` • Latencia",
         "`/serverinfo` • Información del servidor",
         "`/userinfo` • Información de usuario",
+        "`/revive` • Reactivar el chat con un mensaje",
         "",
         "**Moderación**",
         "`/ban` • Baneo",
@@ -39,6 +57,29 @@ module.exports.handlers = {
 
   async ping(interaction, client) {
     return interaction.reply(`🏓 Pong! ${client.ws.ping}ms`);
+  },
+
+  async revive(interaction) {
+    const canRevive = interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages) ||
+      interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
+    if (!canRevive) {
+      return interaction.reply({ content: "❌ Necesitas Gestionar mensajes o Gestionar servidor para usar /revive.", ephemeral: true });
+    }
+
+    const message = interaction.options.getString("mensaje")?.trim() || "¡El chat está tranquilo! Pasen a saludar y conversar 👋";
+    const mention = interaction.options.getString("mencion") || "none";
+    const botPermissions = interaction.appPermissions;
+
+    if (mention !== "none" && !botPermissions?.has(PermissionFlagsBits.MentionEveryone)) {
+      return interaction.reply({ content: "❌ Para mencionar @everyone o @here, necesito el permiso **Mencionar a @everyone, @here y todos los roles** en este canal.", ephemeral: true });
+    }
+
+    const prefix = mention === "everyone" ? "@everyone " : mention === "here" ? "@here " : "";
+    await interaction.channel.send({
+      content: prefix + message,
+      allowedMentions: { parse: mention === "none" ? [] : ["everyone"] }
+    });
+    return interaction.reply({ content: "✅ Mensaje de revive publicado.", ephemeral: true });
   },
 
   async serverinfo(interaction) {

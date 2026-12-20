@@ -259,7 +259,8 @@ module.exports = async function handleInteraction(interaction, context) {
 
     const existing = guild.channels.cache.find(channel =>
       channel.type === ChannelType.GuildText &&
-      channel.topic?.match(/(?:^|;)ticket-owner:(\d+)(?:;|$)/)?.[1] === interaction.user.id
+      channel.topic?.match(/(?:^|;)ticket-owner:(\d+)(?:;|$)/)?.[1] === interaction.user.id &&
+      !channel.topic?.includes("ticket-status:closed")
     );
     if (existing) {
       return interaction.reply({ content: `❌ Ya tienes un ticket abierto: ${existing}`, ephemeral: true });
@@ -330,6 +331,9 @@ module.exports = async function handleInteraction(interaction, context) {
   if (!interaction.isButton()) return;
 
   if (interaction.customId === "ticket:claim") {
+    if (interaction.channel.topic?.includes("ticket-status:closed")) {
+      return interaction.reply({ content: "Este ticket ya está cerrado.", ephemeral: true });
+    }
     const currentConfig = getGuildConfig(interaction.guild.id, config);
     if (!isStaff(interaction, currentConfig.ticketSupportRoleId)) {
       return interaction.reply({ content: "❌ Solo el equipo de soporte puede reclamar este ticket.", ephemeral: true });
@@ -345,6 +349,9 @@ module.exports = async function handleInteraction(interaction, context) {
 
   if (interaction.customId === "ticket:close") {
     const channel = interaction.channel;
+    if (channel.topic?.includes("ticket-status:closed")) {
+      return interaction.reply({ content: "Este ticket ya está cerrado.", ephemeral: true });
+    }
     const ownerId = getTicketOwner(channel);
     const currentConfig = getGuildConfig(interaction.guild.id, config);
     if (interaction.user.id !== ownerId && !isStaff(interaction, currentConfig.ticketSupportRoleId)) {

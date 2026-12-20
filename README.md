@@ -4,10 +4,11 @@ Bot de Discord para **Aether | Studio™**, desarrollado con **Node.js 20+** y *
 
 ## Funciones
 
-- Comandos slash globales: `/help`, `/ping`, `/serverinfo`, `/userinfo`.
+- Comandos slash globales: `/help`, `/ping`, `/serverinfo`, `/userinfo` y `/revive` (con opción controlada de `@everyone` o `@here`).
 - Moderación: `/ban`, `/kick`, `/timeout`, `/clear`.
 - Configuración independiente por servidor: `/configurar` y `/configuracion`.
 - Bienvenida configurable.
+- Sistema de invitaciones: `/invites` y `/invites-top`, con registro de quién invitó a cada miembro y seguimiento de salidas.
 - Sin mensajes de despedida.
 - Sistema de tickets con seis categorías, formularios, canales privados, reclamación, cierre, eliminación y transcripciones.
 - Logs de moderación y tickets.
@@ -49,7 +50,15 @@ Un administrador debe ejecutar `/configurar` y seleccionar, según corresponda:
 
 Después ejecuta `/configuracion` para comprobar los valores guardados.
 
-La configuración por servidor se almacena en `data/guild-config.json`. Si el hosting elimina archivos locales al reiniciar o desplegar, habilita almacenamiento persistente. De lo contrario, los ajustes por servidor podrían perderse.
+La configuración por servidor se almacena en `data/guild-config.json`. Los datos de invitaciones se guardan en `data/invites.json` y los sorteos en `data/giveaways.json`. Si el hosting elimina archivos locales al reiniciar o desplegar, habilita almacenamiento persistente para conservar estos datos.
+
+## Invitaciones
+
+- `/invites`: muestra tus invitaciones.
+- `/invites usuario:@miembro`: consulta las invitaciones de otro miembro.
+- `/invites-top`: muestra el ranking de invitaciones activas.
+
+Para atribuir invitaciones, el bot necesita el intent **Server Members Intent** activado en Discord Developer Portal y el permiso **Manage Server (Gestionar servidor)** en cada servidor. Discord no permite identificar siempre una invitación concreta (por ejemplo, si se usa una invitación vanity o si el bot no puede consultar los usos); en esos casos la entrada no se atribuye.
 
 ## Panel y categorías de tickets
 
@@ -62,26 +71,25 @@ Ejecuta `/ticket-panel` o `/ticket-setup` en el canal donde quieras publicar el 
 5. Alianzas
 6. Promoción
 
-Al elegir una categoría, el usuario completa un formulario. El bot crea un canal privado para el usuario y el equipo de soporte. El equipo puede reclamarlo, cerrarlo y eliminarlo. Al cerrar, se genera una transcripción de los últimos 100 mensajes y se envía al canal de logs configurado.
+Al elegir una categoría, el usuario completa un formulario. El bot crea un canal privado para el usuario y el equipo de soporte. El equipo puede reclamarlo, cerrarlo y eliminarlo. Al cerrar, se genera una transcripción de los últimos 100 mensajes y se envía al canal de logs configurado. Una vez cerrado, el usuario puede abrir un ticket nuevo.
 
 ## Sorteos
 
 Los administradores pueden crear sorteos con `/sorteo` indicando `premio`, `duracion` y, opcionalmente, `ganadores`. Ejemplos de duración: `10m`, `2h`, `3d` (máximo 30 días). Los miembros participan con el botón del mensaje. Al finalizar, el bot elige los ganadores al azar, anuncia el resultado y les indica que abran un ticket para reclamar el premio. La entrega de rangos se coordina manualmente mediante el ticket; el bot no asigna rangos automáticamente.
 
-Los sorteos se guardan en `data/giveaways.json`. Configura almacenamiento persistente en el hosting para conservarlos y reanudar sus temporizadores después de un reinicio.
-
 ## Permisos e intents del bot
 
-Activa **Server Members Intent** en Discord Developer Portal para que funcione la bienvenida.
+Activa **Server Members Intent** en Discord Developer Portal para que funcione la bienvenida y el registro de invitaciones.
 
 Permisos recomendados para el bot:
 - View Channels
 - Send Messages
+- Mention Everyone (solo si quieres que el bot pueda ejecutar menciones `@everyone` y `@here` con `/revive`)
 - Read Message History
 - Embed Links
 - Attach Files
 - Manage Channels
-- Manage Roles (solo si tu configuración de permisos lo requiere)
+- Manage Server (para consultar invitaciones)
 
 El rol del bot debe estar por encima de los roles que necesite gestionar. Para crear canales privados y modificar permisos de canales, necesita **Manage Channels**.
 
