@@ -1,11 +1,11 @@
 const { REST, Routes } = require("discord.js");
 
 module.exports = async function ready(client, config, commands) {
-  console.log("🤖 Aether | Studio™ conectado como " + client.user.tag);
-  client.user.setActivity("/help • Aether Studio", { type: 0 });
+  console.log("🤖 DRAVIX CORE conectado como " + client.user.tag);
+  client.user.setActivity("/help • DRAVIX CORE", { type: 0 });
 
   const rest = new REST({ version: "10" }).setToken(config.token);
-  console.log("🔄 Registrando comandos globales de Aether | Studio™...");
+  console.log("🔄 Registrando comandos globales de DRAVIX CORE...");
 
   await rest.put(
     Routes.applicationCommands(config.clientId),
