@@ -26,14 +26,14 @@ function saveGiveaways(items) {
 function buildEmbed(giveaway, ended = false, winners = []) {
   const embed = new EmbedBuilder()
     .setColor(ended ? 0x2ecc71 : 0x168cff)
-    .setAuthor({ name: "AETHER | STUDIO™ • SORTEOS" })
+    .setAuthor({ name: "DRAVIX CORE • SORTEOS" })
     .setTitle(ended ? "🏆 ¡Sorteo finalizado!" : "🎉 ¡SORTEO ACTIVO!")
     .setDescription(
       ended
         ? `**Premio:** ${giveaway.prize}\n\n${winners.length ? `**Ganador(es):** ${winners.map(id => `<@${id}>`).join(", ")}` : "No hubo participantes, así que no se pudo elegir un ganador."}\n\n🎫 ${winners.length ? "¡Abre un ticket para reclamar tu premio!" : "¡Estate atento al próximo sorteo!"}`
         : `**Premio:** ${giveaway.prize}\n**Organizado por:** <@${giveaway.hostId}>\n**Ganadores:** ${giveaway.winnerCount}\n**Finaliza:** <t:${Math.floor(giveaway.endsAt / 1000)}:R>\n\nPulsa el botón de abajo para participar. ¡Mucha suerte!`
     )
-    .setFooter({ text: "AETHER | STUDIO™ • ¡Participa y gana!" })
+    .setFooter({ text: "DRAVIX CORE • ¡Participa y gana!" })
     .setTimestamp(new Date(giveaway.endsAt));
 
   if (!ended) embed.addFields({ name: "👥 Participantes", value: String(giveaway.entries.length), inline: true });
