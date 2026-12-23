@@ -109,7 +109,7 @@ module.exports = async function handleInteraction(interaction, context) {
     if (interaction.commandName === "configuracion") {
       const c = getGuildConfig(interaction.guildId, config);
       return interaction.reply({ content: [
-        "**⚙️ Configuración de Aether | Studio™**",
+        "**⚙️ Configuración de DRAVIX CORE**",
         "Bienvenida: " + (c.welcomeChannelId ? "<#" + c.welcomeChannelId + ">" : "No configurado"),
         "Logs: " + (c.modLogChannelId ? "<#" + c.modLogChannelId + ">" : "No configurado"),
         "Categoría de tickets: " + (c.ticketCategoryId ? "<#" + c.ticketCategoryId + ">" : "No configurado"),
@@ -200,7 +200,7 @@ module.exports = async function handleInteraction(interaction, context) {
           emoji: type.emoji
         })));
       const embed = new EmbedBuilder()
-        .setTitle("🎫 Aether | Studio™ • Centro de soporte")
+        .setTitle("🎫 DRAVIX CORE • Centro de soporte")
         .setDescription("Selecciona una categoría para continuar. Antes de crear el ticket, completarás un breve formulario para que el equipo pueda ayudarte.")
         .addFields(Object.values(TICKET_TYPES).map(type => ({
           name: `${type.emoji} ${type.label}`,
@@ -208,7 +208,7 @@ module.exports = async function handleInteraction(interaction, context) {
           inline: true
         })))
         .setColor(0x168cff)
-        .setFooter({ text: "Aether | Studio™ • Soporte" });
+        .setFooter({ text: "DRAVIX CORE • Soporte" });
       return interaction.reply({
         embeds: [embed],
         components: [new ActionRowBuilder().addComponents(menu)]
@@ -302,7 +302,7 @@ module.exports = async function handleInteraction(interaction, context) {
           .setTitle(`${type.emoji} Ticket de ${type.label}`)
           .setDescription(`**Usuario:** <@${interaction.user.id}>\n**Categoría:** ${type.label}\n\n**${type.questions[0]}**\n${details}\n\n**${type.questions[1]}**\n${extra}`)
           .setColor(0x168cff)
-          .setFooter({ text: "Aether | Studio™ • Centro de soporte" })
+          .setFooter({ text: "DRAVIX CORE • Centro de soporte" })
           .setTimestamp()
       ],
       components: [controls]

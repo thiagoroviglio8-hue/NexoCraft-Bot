@@ -1,6 +1,6 @@
 services:
   - type: worker
-    name: nexocraft-bot
+    name: dravix-core-bot
     runtime: node
     buildCommand: npm install
     startCommand: npm start

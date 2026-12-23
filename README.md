@@ -1,19 +1,20 @@
-# 🤖 Aether | Studio™
+# ✦ DRAVIX CORE — Bot oficial
 
-Bot de Discord para **Aether | Studio™**, desarrollado con **Node.js 20+** y **discord.js v14**.
+Bot oficial de Discord de **DRAVIX CORE**, una comunidad y tienda creativa especializada en diseños gráficos, banners, logos y plugins para servidores de Minecraft. Desarrollado con **Node.js 20+** y **discord.js v14**.
 
-## Funciones
+## ✦ Funciones
 
 - Comandos slash globales: `/help`, `/ping`, `/serverinfo`, `/userinfo`.
 - Moderación: `/ban`, `/kick`, `/timeout`, `/clear`.
 - Configuración independiente por servidor: `/configurar` y `/configuracion`.
-- Bienvenida configurable.
+- Bienvenida configurable para nuevos miembros.
 - Sin mensajes de despedida.
-- Sistema de tickets con seis categorías, formularios, canales privados, reclamación, cierre, eliminación y transcripciones.
-- Logs de moderación y tickets.
-- Sorteos con botón para participar, varios ganadores, duración de minutos/horas/días y anuncio automático del resultado. Los sorteos activos se restauran tras reiniciar el bot si el hosting conserva el almacenamiento.
+- Sistema de tickets privados para soporte, plugins, diseños, pedidos personalizados, eventos y alianzas.
+- Formularios de pedidos, reclamación de tickets, cierre, eliminación y transcripciones.
+- Registros de moderación y tickets.
+- Sorteos con botón para participar, varios ganadores, duración de minutos/horas/días y anuncio automático. Los sorteos activos se restauran tras reiniciar si el hosting conserva el almacenamiento.
 
-## Variables de entorno
+## ✦ Variables de entorno
 
 Copia `.env.example` como `.env` en local o configura estas variables en tu hosting:
 
@@ -23,22 +24,20 @@ Copia `.env.example` como `.env` en local o configura estas variables en tu host
 - `MOD_LOG_CHANNEL_ID` o `LOG_CHANNEL_ID`: canal de registros y transcripciones.
 - `TICKET_CATEGORY_ID`: categoría donde se crearán los tickets.
 - `TICKET_SUPPORT_ROLE_ID`: rol del equipo de soporte.
-- `MINECRAFT_HOST` y `MINECRAFT_PORT`: opcionales.
 
 No configures ni publiques un token en GitHub. Si alguna vez se expone, restablécelo en Discord Developer Portal.
 
-## Despliegue en hosting
+## ✦ Instalación y despliegue
 
-1. Conecta este repositorio: `thiagoroviglio8-hue/NexoCraft-Bot`.
+1. Clona este repositorio.
 2. Instala dependencias con `npm install`.
-3. Comando de inicio: `npm start`.
+3. Configura `DISCORD_TOKEN` y `CLIENT_ID` en las variables de entorno.
 4. Usa Node.js 20 o superior.
-5. Configura `DISCORD_TOKEN` y `CLIENT_ID` en las variables de entorno del hosting.
-6. Inicia o despliega el bot.
+5. Inicia el bot con `npm start`.
 
-No necesitas `GUILD_ID`: los comandos se registran globalmente y Discord puede tardar un tiempo en propagarlos.
+Los comandos se registran globalmente y Discord puede tardar un tiempo en propagarlos.
 
-## Configuración en Discord
+## ✦ Configuración en Discord
 
 Un administrador debe ejecutar `/configurar` y seleccionar, según corresponda:
 
@@ -49,42 +48,44 @@ Un administrador debe ejecutar `/configurar` y seleccionar, según corresponda:
 
 Después ejecuta `/configuracion` para comprobar los valores guardados.
 
-La configuración por servidor se almacena en `data/guild-config.json`. Si el hosting elimina archivos locales al reiniciar o desplegar, habilita almacenamiento persistente. De lo contrario, los ajustes por servidor podrían perderse.
+La configuración por servidor se almacena en `data/guild-config.json`. Si el hosting elimina archivos locales al reiniciar o desplegar, habilita almacenamiento persistente.
 
-## Panel y categorías de tickets
+## ✦ Centro de pedidos
 
 Ejecuta `/ticket-panel` o `/ticket-setup` en el canal donde quieras publicar el panel. Las categorías disponibles son:
 
-1. Soporte
-2. Reportar errores
-3. Eventos
-4. Tienda
-5. Alianzas
-6. Promoción
+1. Soporte general
+2. Plugins
+3. Diseños gráficos
+4. Pedidos personalizados
+5. Eventos
+6. Alianzas
 
-Al elegir una categoría, el usuario completa un formulario. El bot crea un canal privado para el usuario y el equipo de soporte. El equipo puede reclamarlo, cerrarlo y eliminarlo. Al cerrar, se genera una transcripción de los últimos 100 mensajes y se envía al canal de logs configurado.
+Al elegir una categoría, el usuario completa un formulario. El bot crea un canal privado para el cliente y el equipo de soporte. El equipo puede reclamarlo, cerrarlo y eliminarlo. Al cerrar, se genera una transcripción de los últimos 100 mensajes y se envía al canal de logs configurado.
 
-## Sorteos
+## ✦ Sorteos
 
-Los administradores pueden crear sorteos con `/sorteo` indicando `premio`, `duracion` y, opcionalmente, `ganadores`. Ejemplos de duración: `10m`, `2h`, `3d` (máximo 30 días). Los miembros participan con el botón del mensaje. Al finalizar, el bot elige los ganadores al azar, anuncia el resultado y les indica que abran un ticket para reclamar el premio. La entrega de rangos se coordina manualmente mediante el ticket; el bot no asigna rangos automáticamente.
+Los administradores pueden crear sorteos con `/sorteo` indicando `premio`, `duracion` y, opcionalmente, `ganadores`. Ejemplos: `10m`, `2h`, `3d` (máximo 30 días). Al finalizar, el bot elige ganadores al azar y les indica que abran un ticket para coordinar la entrega del premio.
 
-Los sorteos se guardan en `data/giveaways.json`. Configura almacenamiento persistente en el hosting para conservarlos y reanudar sus temporizadores después de un reinicio.
+Los sorteos se guardan en `data/giveaways.json`. Configura almacenamiento persistente en el hosting para conservarlos tras reinicios.
 
-## Permisos e intents del bot
+## ✦ Permisos e intents
 
 Activa **Server Members Intent** en Discord Developer Portal para que funcione la bienvenida.
 
-Permisos recomendados para el bot:
+Permisos recomendados:
 - View Channels
 - Send Messages
 - Read Message History
 - Embed Links
 - Attach Files
 - Manage Channels
-- Manage Roles (solo si tu configuración de permisos lo requiere)
+- Manage Roles (solo si tu configuración lo requiere)
 
-El rol del bot debe estar por encima de los roles que necesite gestionar. Para crear canales privados y modificar permisos de canales, necesita **Manage Channels**.
+El rol del bot debe estar por encima de los roles que necesite gestionar. Para crear canales privados y modificar permisos necesita **Manage Channels**.
 
-## Nota sobre transcripciones
+## ✦ Identidad
 
-El historial de Discord se recupera hasta un máximo de 100 mensajes por ticket. Para que la transcripción llegue al equipo, configura un canal de logs y concede al bot permiso para adjuntar archivos y enviar mensajes allí.
+**DRAVIX CORE** — Design • Plugins • Creative.
+
+Bot comunitario para gestionar la atención, los pedidos y las actividades de DRAVIX CORE.
