@@ -17,40 +17,40 @@ const { createGiveaway, enterGiveaway } = require("../utils/giveaways");
 
 const TICKET_TYPES = {
   soporte: {
-    label: "Soporte",
-    emoji: "🛠️",
-    description: "Necesito ayuda o tengo una consulta.",
-    questions: ["¿En qué necesitas ayuda?", "¿Qué intentaste hacer hasta ahora?"]
+    label: "Soporte general",
+    emoji: "🛟",
+    description: "Ayuda con la comunidad, compras o funcionamiento del bot.",
+    questions: ["¿Con qué necesitas ayuda?", "Añade detalles o capturas si corresponde."]
   },
-  errores: {
-    label: "Reportar errores",
-    emoji: "🐛",
-    description: "Informar de un error o problema.",
-    questions: ["Describe el error y dónde ocurre.", "¿Cómo podemos reproducirlo?"]
+  plugins: {
+    label: "Plugins",
+    emoji: "🧩",
+    description: "Consultas sobre plugins, compatibilidad o compras.",
+    questions: ["¿Qué plugin te interesa o compraste?", "Indica la versión de Minecraft y qué necesitas."]
+  },
+  disenos: {
+    label: "Diseños gráficos",
+    emoji: "🎨",
+    description: "Solicitudes de banners, logos y otros diseños.",
+    questions: ["¿Qué diseño necesitas (banner, logo u otro)?", "Describe el estilo, medidas y referencias que tengas."]
+  },
+  pedidos: {
+    label: "Pedidos personalizados",
+    emoji: "📦",
+    description: "Encargos a medida y seguimiento de pedidos.",
+    questions: ["¿Qué producto o trabajo quieres encargar?", "Indica los detalles y el plazo que tienes en mente."]
   },
   eventos: {
     label: "Eventos",
     emoji: "🎉",
-    description: "Consultas sobre eventos y actividades.",
-    questions: ["¿Sobre qué evento es tu consulta?", "¿Qué necesitas saber o comunicar?"]
-  },
-  tienda: {
-    label: "Tienda",
-    emoji: "🛒",
-    description: "Ayuda con compras o productos.",
-    questions: ["¿Qué compra o producto está relacionado?", "Indica el problema (no compartas datos bancarios)."]
+    description: "Consultas y propuestas relacionadas con eventos y sorteos.",
+    questions: ["¿Sobre qué evento es tu consulta?", "¿Qué necesitas saber o proponer?"]
   },
   alianzas: {
     label: "Alianzas",
     emoji: "🤝",
-    description: "Propuestas de colaboración.",
-    questions: ["Nombre y enlace de tu comunidad/proyecto.", "Cuéntanos tu propuesta de alianza."]
-  },
-  promocion: {
-    label: "Promoción",
-    emoji: "📢",
-    description: "Consultas sobre publicidad y promoción.",
-    questions: ["¿Qué deseas promocionar?", "Comparte la información y condiciones de la promoción."]
+    description: "Propuestas de colaboración entre comunidades y proyectos.",
+    questions: ["Nombre y enlace de tu comunidad/proyecto.", "Cuéntanos tu propuesta de colaboración."]
   }
 };
 
