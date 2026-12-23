@@ -1,7 +1,7 @@
 {
-  "name": "nexocraft-bot",
+  "name": "dravix-core-bot",
   "version": "1.0.0",
-  "description": "Bot de Discord de NexoCraft con moderación, tickets, logs y bienvenida.",
+  "description": "Bot oficial de DRAVIX CORE para comunidad, diseños, plugins, pedidos, tickets y sorteos.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
