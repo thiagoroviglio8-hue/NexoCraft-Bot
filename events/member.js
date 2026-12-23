@@ -16,7 +16,7 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor(0x168cff)
       .setAuthor({
-        name: "AETHER | STUDIO™",
+        name: "DRAVIX CORE",
         ...(serverIcon ? { iconURL: serverIcon } : {})
       })
       .setTitle("✨ ¡Tenemos una nueva incorporación!")
@@ -41,7 +41,7 @@ module.exports = {
           inline: true
         }
       )
-      .setFooter({ text: "AETHER | STUDIO™ • ¡Gracias por unirte!" })
+      .setFooter({ text: "DRAVIX CORE • ¡Gracias por unirte!" })
       .setTimestamp();
 
     await channel.send({
